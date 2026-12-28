@@ -1,0 +1,15 @@
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/bin/Debug/net10.0/napojovy_automat
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/bin/Debug/net10.0/napojovy_automat.deps.json
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/bin/Debug/net10.0/napojovy_automat.runtimeconfig.json
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/bin/Debug/net10.0/napojovy_automat.dll
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/bin/Debug/net10.0/napojovy_automat.pdb
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.GeneratedMSBuildEditorConfig.editorconfig
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.AssemblyInfoInputs.cache
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.AssemblyInfo.cs
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.csproj.CoreCompileInputs.cache
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.sourcelink.json
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.dll
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/refint/napojovy_automat.dll
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.pdb
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/napojovy_automat.genruntimeconfig.cache
+/Users/martinjizersky/Documents/Codes/IS2026/is2026-projekt-napojovy-automat/napojovy_automat/obj/Debug/net10.0/ref/napojovy_automat.dll
