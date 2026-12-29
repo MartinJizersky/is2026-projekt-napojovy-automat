@@ -6,25 +6,33 @@
 
 /***** === Úvodní obrazovka v konzoli === *****/
 // Zatím jen návrh - Na konci předělat do finální verze
-Console.Clear();
-Console.WriteLine(@"
-+------------------------------+
-|       NÁPOJOVÝ AUTOMAT       |
-|==============================|
-|  +----------------+  +----+  |
-|  |                |  | || |  |
-|  |    VÍTEJTE!    |  | () |  |
-|  |  ------------  |  +----+  |
-|  |   Káva & Čaj   |  [1][2]  |
-|  |                |  [3][4]  |
-|  +----------------+  [____]  |
-|                              |
-|      +----------------+      |
-|      |      ) (       |      |
-|      |     |___|D     |      |
-|      +----------------+      |
-+------------------------------+
-");
+void vending_machine()  // Funkce pro vykreslení automatu do konzole
+{
+    Console.Clear();
+    Console.WriteLine(@"
+    +------------------------------+
+    |       NÁPOJOVÝ AUTOMAT       |
+    |==============================|
+    |  +----------------+  +----+  |
+    |  |                |  | || |  |
+    |  |    VÍTEJTE!    |  | () |  |
+    |  |  ------------  |  +----+  |
+    |  |   Káva & Čaj   |  [1][2]  |
+    |  |                |  [3][4]  |
+    |  +----------------+  [____]  |
+    |                              |
+    |      +----------------+      |
+    |      |      ) (       |      |
+    |      |     |___|D     |      |
+    |      +----------------+      |
+    +------------------------------+
+    ");
+    Console.WriteLine();
+    Console.WriteLine("=====================================================================");
+    Console.WriteLine("Návod: Nejdříve si vyberte nápoj, poté vhoďte dostatečný počet mincí.");
+    Console.WriteLine("=====================================================================");
+    Console.WriteLine();
+}
 
 /***** === Základní nastavení === *****/
 // Zásoby surovin v automatu
@@ -35,6 +43,7 @@ int tea = 50;       // g
 int cocoa = 100;    // g
 int syrup = 150;    // ml
 int cups = 10;      // ks
+int sugar = 100;    // g
 
 // Druhy nápojů
 Beverage[] drinks =
@@ -54,10 +63,47 @@ Console.WriteLine(drinks[3].Name);
 Console.WriteLine(drinks[3].Price);
 
 
+/***** === Algoritmus automatu === *****/
+string again = "a";
+
+while (again.ToLower() == "a")
+{
+    vending_machine();
+    // Zobrazení menu
+    Console.Write("Chcete zobrazit nabídku nápojů? (a / n)   ");
+    string show_menu = Console.ReadLine() ?? "";
+    if (show_menu == "a")
+        menu();
+
+    Console.WriteLine();
+    // Zvolení nápoje
+    Console.Write($"Zadejte číslo nápoje (1 - {drinks.Length}):   ");
+    int choice; // Uložení vybraného nápoje
+    while (!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > drinks.Length){ // Pokud je číslo mimo rozsah nabídky tak se hláška pro vybrání nápoje vypíše znovu
+        Console.Write($"Neplatná volba. Zadejte číslo od 1 do {drinks.Length}.   ");
+    }
+    
+    // Vypsání volby
+    Console.WriteLine($"Vybrali jste si: {drinks[choice-1].Name}");
+    Console.WriteLine($"Cena nápoje: {drinks[choice-1].Price} Kč");
+
+    again = "n";
+}
 
 
+/***** === Funkce === *****/
 
-// Definice šablony objektu Beverage
+// Nabídka
+void menu()
+{
+    Console.WriteLine("Nabídka nápojů:");
+    for (int i = 0; i < drinks.Length; i++)
+    {
+        Console.WriteLine($"{i+1}. {drinks[i].Name} - {drinks[i].Price} Kč");
+    }
+}
+
+/***** === Definice šablony objektu Beverage === *****/
 class Beverage
 {
     public string Name {get; set; } = ""; // 'get' povoluje hodnotu číst, 'set' povoluje hodnotu měnit, "" - výchozí hodnota
