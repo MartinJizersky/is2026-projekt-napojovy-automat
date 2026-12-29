@@ -2,7 +2,7 @@
 // Automat bude poskytovat několik druhů nápojů - pole s názvy (každý nápoj bude mít cenu a potřebné ingredience)
 // Systém placení (vhazování mincí)
 // Systém pro správu surovin v automatu - pokud dojdou suroviny tak vyskočí hláška "požádat o doplnění surovin"
-// Další nápady: vizualizovat klikání na automatu, volba velikosti kelímku, množství cukru
+// Další nápady: volba velikosti kelímku
 
 /***** === Úvodní obrazovka v konzoli === *****/
 // Zatím jen návrh - Na konci předělat do finální verze
@@ -80,7 +80,9 @@ while (again.ToLower() == "a")
     Console.Write($"Zadejte číslo nápoje (1 - {drinks.Length}):   ");
     int choice; // Uložení vybraného nápoje
     while (!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > drinks.Length){ // Pokud je číslo mimo rozsah nabídky tak se hláška pro vybrání nápoje vypíše znovu
+        Console.ForegroundColor = ConsoleColor.Red;
         Console.Write($"Neplatná volba. Zadejte číslo od 1 do {drinks.Length}:   ");
+        Console.ResetColor();
     }
     
     // Vypsání volby
@@ -94,17 +96,48 @@ while (again.ToLower() == "a")
         Console.Write("Zvolte si množství cukru: |0 - 10  (10 = 2 čajové lžičky)|:   ");
         int sugar_amount; // Uložení množství cukru
         while (!int.TryParse(Console.ReadLine(), out sugar_amount) || sugar_amount < 0 || sugar_amount > 10){
+            Console.ForegroundColor = ConsoleColor.Red;
             Console.Write($"Zadali jste neplatné množství. Zadejte číslo od 0 do 10:   ");
+            Console.ResetColor();
         }
         Console.WriteLine(sugar_amount);
     }
 
     // Způsob platby - hotově / kartou
     vending_machine();
+    string payment_method = "";
     Console.WriteLine($"Zaplaťte: {drinks[choice-1].Price} Kč. Hotově nebo kartou? (h / k):   ");
     Console.WriteLine();
-    string payment_method = (Console.ReadLine() ?? "").ToLower().Trim();
-    Console.WriteLine(payment_method);
+    payment_method = (Console.ReadLine() ?? "").ToLower().Trim();
+    while (payment_method != "h" && payment_method != "k"){ // Špatně zadaná hodnota
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.Write("Špatně zadaný způsob platby. Zkuste to znovu.");
+        Console.ResetColor();
+        payment_method = (Console.ReadLine() ?? "").ToLower().Trim();
+    }
+
+    // Platba kartou
+    if (payment_method == "k"){
+        vending_machine();
+        pay_by_card(drinks[choice-1].Price);
+    }
+
+    // Platba hotově
+    int paid_amount = 0;
+    if (payment_method == "h"){
+        vending_machine();
+        paid_amount = pay_by_cash(drinks[choice-1].Price);
+    }
+    // Přeplatek
+    int change = paid_amount - drinks[choice-1].Price;
+    if (change > 0)
+        Console.WriteLine($"Automat vrací přeplatek {change} Kč.");
+    
+    // Dokončení platby v hotovosti
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine("Platba proběhla úspěšně!");
+    Console.ResetColor();
 
     again = "n";
 }
@@ -123,10 +156,47 @@ void menu()
 }
 
 // Platba kartou
+void pay_by_card(int price)
+{
+    Console.WriteLine($"Částka k úhradě: {price} Kč");
+    Console.Write("Přiložtě kartu k terminálu (stiskněte libovolnou klávesu). ");
+    Console.ReadKey(true); // true - klávesa se nevypíše do konzole
 
+    Console.WriteLine();
+    Console.WriteLine("Zpracovávám platbu...");
+    Thread.Sleep(1500); // Pauza
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine($"Platba {price} Kč byla schválena!");
+    Console.ResetColor();
+}
 
 // Platba hotově
+int pay_by_cash(int price)
+{
+    Console.WriteLine("Automat přijímá pouze mince o hodnotě: 1Kč, 2Kč, 5Kč, 10Kč, 20Kč a 50Kč");
+    int[] allowed_coins = {1, 2, 5, 10, 20, 50};
+    int inserted = 0;
 
+    // Cyklus vhazování mincí - opakuje se dokud nebude vhozen dostatečný počet mincí
+    while (inserted < price){
+        Console.Write($"Zbývá zaplatit {price - inserted} Kč. Jakou minci vhazujete?:   ");
+        int coin;
+
+        // Kontrola, zda vhozená mince je celé číslo a je jednou z povolených mincí
+        if (int.TryParse(Console.ReadLine(), out coin) && Array.IndexOf(allowed_coins, coin) != -1) // -1 aby se nevracela hodnota 0 (obsazena)
+        {
+            inserted += coin;
+            Console.WriteLine($"Přijata mince {coin} Kč. Celkem vhozeno: {inserted} Kč.");
+            Console.WriteLine();
+        } else {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"Neplatná mince! Zadejte hodnotu mince znovu:   ");
+            Console.ResetColor();
+        }
+    }
+    return inserted;
+
+}
 
 /***** === Definice šablony objektu Beverage === *****/
 class Beverage
