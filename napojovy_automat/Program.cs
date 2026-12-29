@@ -80,12 +80,31 @@ while (again.ToLower() == "a")
     Console.Write($"Zadejte číslo nápoje (1 - {drinks.Length}):   ");
     int choice; // Uložení vybraného nápoje
     while (!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > drinks.Length){ // Pokud je číslo mimo rozsah nabídky tak se hláška pro vybrání nápoje vypíše znovu
-        Console.Write($"Neplatná volba. Zadejte číslo od 1 do {drinks.Length}.   ");
+        Console.Write($"Neplatná volba. Zadejte číslo od 1 do {drinks.Length}:   ");
     }
     
     // Vypsání volby
     Console.WriteLine($"Vybrali jste si: {drinks[choice-1].Name}");
     Console.WriteLine($"Cena nápoje: {drinks[choice-1].Price} Kč");
+
+    // Zvolení množství cukru - pro vše mimo vodu
+    if (choice != 1)
+    {
+        Console.WriteLine();
+        Console.Write("Zvolte si množství cukru: |0 - 10  (10 = 2 čajové lžičky)|:   ");
+        int sugar_amount; // Uložení množství cukru
+        while (!int.TryParse(Console.ReadLine(), out sugar_amount) || sugar_amount < 0 || sugar_amount > 10){
+            Console.Write($"Zadali jste neplatné množství. Zadejte číslo od 0 do 10:   ");
+        }
+        Console.WriteLine(sugar_amount);
+    }
+
+    // Způsob platby - hotově / kartou
+    vending_machine();
+    Console.WriteLine($"Zaplaťte: {drinks[choice-1].Price} Kč. Hotově nebo kartou? (h / k):   ");
+    Console.WriteLine();
+    string payment_method = (Console.ReadLine() ?? "").ToLower().Trim();
+    Console.WriteLine(payment_method);
 
     again = "n";
 }
@@ -102,6 +121,12 @@ void menu()
         Console.WriteLine($"{i+1}. {drinks[i].Name} - {drinks[i].Price} Kč");
     }
 }
+
+// Platba kartou
+
+
+// Platba hotově
+
 
 /***** === Definice šablony objektu Beverage === *****/
 class Beverage
