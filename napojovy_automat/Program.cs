@@ -41,7 +41,7 @@ int tea = 50;       // g
 int cocoa = 100;    // g
 int syrup = 150;    // ml
 int cups = 10;      // ks
-int sugar = 100;    // g
+int sugar = 50;    // g
 
 // Druhy nápojů
 Beverage[] drinks =
@@ -65,6 +65,37 @@ string refill;
 while (again.ToLower() == "a")
 {
     vending_machine();
+
+    // Pokud počet kelímku klesne na nulu, nelze objednat další nápoj, dokud se nedoplní zásoby
+    if (cups <= 0)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("V automatu došly kelímky! Bez doplnění nelze vydat žádný nápoj.");
+        Console.ResetColor();
+
+        Console.Write("Chcete požádat obsluhu o doplnění zásob? (a / n):   ");
+        refill = (Console.ReadLine() ?? "").Trim().ToLower();
+        while (refill != "a" && refill != "n")
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Zadali jste špatnou hodnotu!");
+            Console.ResetColor();
+            Console.Write("Zadejte 'a' (ano) nebo 'n' (ne):   ");
+            refill = (Console.ReadLine() ?? "").Trim().ToLower();
+        }
+
+        if (refill == "a")
+        {
+            ingredients_refill();
+            Console.WriteLine();
+        }
+        else
+        {
+            Console.WriteLine("Bez kelímků nelze objednat žádný nápoj.");
+            break; // ukončí program
+        }
+    }
+
     // Zobrazení menu
     Console.Write("Chcete zobrazit nabídku nápojů? (a / n)   ");
     string show_menu = (Console.ReadLine() ?? "").ToLower();
@@ -77,7 +108,7 @@ while (again.ToLower() == "a")
     Console.Write($"Zadejte číslo nápoje (1 - {drinks.Length}):   ");
     int choice; // Uložení vybraného nápoje
 
-    // Není dostatek surovin
+    // Není dostatek ingrediencí
     while (true)
     {
         if (!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > drinks.Length){ // Pokud je číslo mimo rozsah nabídky tak se hláška pro vybrání nápoje vypíše znovu
@@ -91,7 +122,7 @@ while (again.ToLower() == "a")
             Console.ResetColor();
 
             // Dotaz na doplnění ingrediencí
-            Console.Write("Chcete požádat o doplnění ingrediencí? (a / n):   ");
+            Console.Write("Chcete požádat obsluhu o doplnění zásob? (a / n):   ");
             refill = (Console.ReadLine() ?? "").ToLower();
             while (refill != "a" && refill != "n")
             {
@@ -108,7 +139,8 @@ while (again.ToLower() == "a")
             } else {
                 Console.WriteLine("Vyberte si jiný nápoj");
             }
-        } else {
+        } 
+        else {
             break; // Je dostatek surovin
         }
     }
@@ -116,22 +148,57 @@ while (again.ToLower() == "a")
     Console.WriteLine($"Vybrali jste si: {drinks[choice-1].Name}");
     Console.WriteLine($"Cena nápoje: {drinks[choice-1].Price} Kč");
 
-    // Zvolení množství cukru - pro vše mimo vodu
-    int sugar_amount; // Uložení množství cukru
-    if (choice != 1)
+    // Zvolení množství cukru
+    int sugar_amount = 0; // Uložení množství cukru
+    if (choice != 1) // Mimo nápoj 1 (voda)
     {
-        Console.WriteLine();
-        Console.Write("Zvolte si množství cukru: |0 - 10  (10 = 2 čajové lžičky)|:   ");
-        while (!int.TryParse(Console.ReadLine(), out sugar_amount) || sugar_amount < 0 || sugar_amount > 10){
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write($"Zadali jste neplatné množství. Zadejte číslo od 0 do 10:   ");
-            Console.ResetColor();
+        while (true)
+        {
+            Console.WriteLine();
+            Console.Write("Zvolte si množství cukru: |0 - 10  (10 = 2 čajové lžičky)|:   ");
+            if (!int.TryParse(Console.ReadLine(), out sugar_amount) || sugar_amount < 0 || sugar_amount > 10){
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Write($"Zadali jste neplatné množství. Zadejte číslo od 0 do 10:   ");
+                Console.ResetColor();
+            }
+            else if (sugar_amount > sugar){
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Omlouváme se. V automatu zbývá pouze {sugar} g cukru.");
+                Console.ResetColor();
+
+                // Dotaz na doplnění ingrediencí
+                Console.Write("Chcete požádat obsluhu o doplnění zásob? (a / n):   ");
+                refill = (Console.ReadLine() ?? "").ToLower();
+                while (refill != "a" && refill != "n")
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Zadali jste špatnou hodnotu!");
+                    Console.ResetColor();
+                    Console.Write("Zadejte 'a' (ano) nebo 'n' (ne):   ");
+                    refill = (Console.ReadLine() ?? "").ToLower();
+                }
+                if (refill == "a"){
+                    ingredients_refill();
+                    break;
+
+                } else if (sugar == 0){
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine("Nápoj bude připraven bez cukru");
+                    Console.ResetColor();
+                    break;
+                } else {
+                    Console.WriteLine($"Zvolte prosím menší množství cukru (0 - {sugar}):   ");
+                }
+            } 
+            else {
+                break; // Je dostatek cukru
+            }
         }
     }
 
     // Způsob platby - hotově / kartou
 
-    string payment_method = "";
+    string payment_method;
     Console.WriteLine($"Zaplaťte: {drinks[choice-1].Price} Kč. Hotově nebo kartou? (h / k):   ");
     Console.WriteLine();
     payment_method = (Console.ReadLine() ?? "").ToLower().Trim();
@@ -149,7 +216,7 @@ while (again.ToLower() == "a")
     }
 
     // Platba hotově
-    int paid_amount = 0;
+    int paid_amount;
     if (payment_method == "h"){
         vending_machine();
         paid_amount = pay_by_cash(drinks[choice-1].Price);
@@ -166,9 +233,17 @@ while (again.ToLower() == "a")
     }
 
     // Zpracování nápoje
-    make_drink(drinks[choice - 1]);
+    make_drink(drinks[choice - 1], sugar_amount);
 
     // Dotaz na znovuspuštění automatu
+    Console.WriteLine(water);
+    Console.WriteLine(milk);
+    Console.WriteLine(coffee);
+    Console.WriteLine(tea);
+    Console.WriteLine(cocoa);
+    Console.WriteLine(syrup);
+    Console.WriteLine(cups);
+    Console.WriteLine(sugar);
     Console.Write("Chcete si koupit další nápoj? (a / n):   ");
     again = (Console.ReadLine() ?? "").ToLower();
 }
@@ -257,7 +332,7 @@ void ingredients_refill()
     cocoa = 100; 
     syrup = 150; 
     cups = 10;
-    sugar = 100; 
+    sugar = 50; 
 
     Console.ForegroundColor = ConsoleColor.Green;
     Console.WriteLine("Zásoby byly úspěšně doplněny!");
@@ -265,7 +340,7 @@ void ingredients_refill()
 }
 
 /*** Zpracování nápoje ***/
-void make_drink(Beverage drink)
+void make_drink(Beverage drink, int sugar_needed)
 {
     water -= drink.Water;
     milk -= drink.Milk;
@@ -274,6 +349,8 @@ void make_drink(Beverage drink)
     cocoa -= drink.Cocoa;
     syrup -= drink.Syrup;
     cups -= 1;
+    if (sugar_needed <= sugar) // Ochrana proti množství cukru v záporných číslech
+        sugar -= sugar_needed;
 
     Console.WriteLine($"Připravuji {drink.Name}...");
     Thread.Sleep(2000);
